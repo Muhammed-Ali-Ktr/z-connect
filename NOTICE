@@ -1,0 +1,7 @@
+Z-Connect
+Copyright (c) 2026 Muhammet Ali Kıtır (Zift Studio)
+
+Z-Connect uses scrcpy, developed by Genymobile and contributors, as a separate
+process for Android display mirroring and control. scrcpy is licensed under
+the Apache License, Version 2.0. See THIRD_PARTY_NOTICES.md and the notices
+shipped with the applicable distribution for third-party attributions.

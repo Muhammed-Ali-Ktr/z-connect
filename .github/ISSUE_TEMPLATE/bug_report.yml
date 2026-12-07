@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible problem in Z-Connect
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow SECURITY.md and use a private reporting channel.
+        Remove IP addresses, serial numbers, pairing codes and personal content from attachments.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Z-Connect version, installer or portable, OS, architecture and Android version
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - USB
+        - Wi-Fi
+        - QR pairing (experimental)
+        - Unrelated to connection
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include upstream scrcpy behavior if checked and add sanitized logs if useful.
+    validations:
+      required: true

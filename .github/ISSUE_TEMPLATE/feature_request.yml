@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement to Z-Connect
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Describe the task you are trying to complete and where the current workflow gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives and context
+      description: Include target operating system, connection type, accessibility needs or other relevant constraints.

@@ -1,0 +1,17 @@
+.product-logo { display:block; flex:none; border-radius:18%; object-fit:contain; }
+.studio-signature, .about-brand { display:flex; align-items:center; gap:.65rem; }
+.studio-signature { width:fit-content; color:inherit; font-weight:500; }
+.studio-signature img { flex:none; border-radius:4px; }
+.product-about { display:grid; justify-items:start; gap:.75rem; }
+.about-brand strong { font-size:1.2rem; }
+.product-about p { max-width:66ch; }
+.product-about a { text-decoration:underline; text-underline-offset:.2em; }
+.studio-wordmark { display:flex; min-height:4.1rem; align-items:center; }
+.studio-wordmark img { display:block; object-fit:contain; }
+.studio-wordmark .studio-wordmark-light,
+:root[data-theme=dark] .studio-wordmark .studio-wordmark-dark { display:none; }
+:root[data-theme=dark] .studio-wordmark .studio-wordmark-light { display:block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .studio-wordmark .studio-wordmark-dark { display:none; }
+  :root:not([data-theme=light]) .studio-wordmark .studio-wordmark-light { display:block; }
+}

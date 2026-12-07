@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Z-Connect",
+  "version": "1.0.0",
+  "identifier": "com.zconnect.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build && node ../../scripts/dependency-notices.mjs",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "title": "Z-Connect", "width": 1100, "height": 760, "minWidth": 590, "minHeight": 500 }],
+    "security": { "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Zift Studio",
+    "resources": {
+      "../../../LICENSE": "LICENSE",
+      "../../../NOTICE": "NOTICE",
+      "../../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../../../TRADEMARKS.md": "TRADEMARKS.md",
+      "../../../ENGINE_SETUP.md": "ENGINE_SETUP.md",
+      "../../../licenses/upstream/": "licenses/upstream/",
+      "license-assets/": "licenses/dependencies/"
+    },
+    "icon": [
+      "../../../assets/branding/z-connect-32.png",
+      "../../../assets/branding/z-connect-128.png",
+      "../../../assets/branding/z-connect-256.png",
+      "../../../assets/branding/z-connect-512.png",
+      "../../../assets/branding/z-connect.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "../../../assets/branding/z-connect.ico",
+        "installerHooks": "windows-installer-hooks.nsh"
+      }
+    }
+  }
+}

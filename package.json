@@ -1,0 +1,13 @@
+{
+  "name": "z-connect",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/desktop", "website"],
+  "scripts": {
+    "dev": "npm run tauri -w @z-connect/desktop -- dev",
+    "build": "npm run build -w @z-connect/desktop && npm run build -w @z-connect/website",
+    "lint": "npm exec -w @z-connect/desktop -- tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch && npm exec -w @z-connect/website -- tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch",
+    "test": "node --test tests/*.test.mjs",
+    "bundle": "npm run tauri -w @z-connect/desktop -- build"
+  }
+}

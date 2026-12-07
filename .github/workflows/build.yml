@@ -1,0 +1,93 @@
+name: Native builds
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+permissions:
+  contents: read
+env:
+  VITE_PROJECT_GITHUB_URL: ${{ github.server_url }}/${{ github.repository }}
+  VITE_PROJECT_WEBSITE_URL: ${{ vars.ZCONNECT_WEBSITE_URL }}
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm audit --package-lock-only --ignore-scripts
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit --file apps/desktop/src-tauri/Cargo.lock
+  windows:
+    runs-on: windows-latest
+    needs: security
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: cargo clippy --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+      - run: npm run bundle -- --bundles nsis
+      - run: ./scripts/windows-artifacts.ps1
+      - name: Check engine-free Windows packages
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release-output/*-Windows-x64-Setup.exe
+          $portable = Get-ChildItem release-output/*-Windows-x64-Portable.zip
+          $entries = & 7z l -slt $installer.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Could not inspect installer' }
+          $entries += tar -tf $portable.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Could not inspect portable ZIP' }
+          if ($entries -match '(?i)(^|[/\\]| = )(adb(\.exe)?|scrcpy(\.exe)?|scrcpy-server|AdbWin(Api|UsbApi)\.dll|avcodec-[0-9]+\.dll)$') {
+            throw 'A release package contains external engine binaries'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z-connect-windows-x64
+          path: |
+            release-output/Z-Connect-*
+            release-output/SHA256SUMS.txt
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-24.04
+    needs: security
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: npm run bundle -- --bundles deb,rpm,appimage
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir release-output
+          cp apps/desktop/src-tauri/target/release/bundle/deb/*.deb "release-output/Z-Connect-$version-Linux-x64.deb"
+          cp apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm "release-output/Z-Connect-$version-Linux-x64.rpm"
+          cp apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage "release-output/Z-Connect-$version-Linux-x64.AppImage"
+          cd release-output
+          sha256sum Z-Connect-* > SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z-connect-linux-x64
+          path: |
+            release-output/Z-Connect-*
+            release-output/SHA256SUMS-linux.txt
+          if-no-files-found: error
